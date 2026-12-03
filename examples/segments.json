@@ -1,0 +1,164 @@
+{
+  "records": [
+    {
+      "resource": "labs",
+      "body": {"id": "orchard", "name": "Orchard Metrology"}
+    },
+    {
+      "resource": "labs",
+      "body": {"id": "segment-lab", "name": "Segment Standards Lab"}
+    },
+    {
+      "resource": "labs",
+      "body": {"id": "next-lab", "name": "Next Calibration Lab"}
+    },
+    {
+      "resource": "instruments",
+      "body": {"id": "field-probe", "lab": "orchard", "unit": "K", "min": "200", "max": "400"}
+    },
+    {
+      "resource": "instruments",
+      "body": {"id": "segment-bench", "lab": "segment-lab", "unit": "K", "min": "200", "max": "400"}
+    },
+    {
+      "resource": "instruments",
+      "body": {"id": "next-reference", "lab": "next-lab", "unit": "K", "min": "200", "max": "400"}
+    },
+    {
+      "resource": "instruments",
+      "body": {"id": "wide-reference", "lab": "next-lab", "unit": "K", "min": "200", "max": "400"}
+    },
+    {
+      "resource": "recognitions",
+      "body": {
+        "id": "orchard-segment",
+        "acceptor": "orchard",
+        "issuer": "segment-lab",
+        "dimension": "temperature",
+        "from": "2026-01-01T00:00:00Z",
+        "until": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "resource": "recognitions",
+      "body": {
+        "id": "segment-next",
+        "acceptor": "segment-lab",
+        "issuer": "next-lab",
+        "dimension": "temperature",
+        "from": "2026-01-01T00:00:00Z",
+        "until": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "resource": "certificates",
+      "body": {
+        "id": "C-SEG",
+        "source": "field-probe",
+        "target": "segment-bench",
+        "issuer": "segment-lab",
+        "input_unit": "K",
+        "output_unit": "K",
+        "segments": [
+          {"min": "250", "max": "300", "scale": "1", "offset": "0", "standard_uncertainty": "0"},
+          {"min": "300", "max": "370", "scale": "-1", "offset": "605", "standard_uncertainty": "0"}
+        ],
+        "from": "2026-01-01T00:00:00Z",
+        "until": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "resource": "certificates",
+      "body": {
+        "id": "C-NEXT-NARROW",
+        "source": "segment-bench",
+        "target": "next-reference",
+        "issuer": "next-lab",
+        "input_unit": "K",
+        "output_unit": "K",
+        "min": "300",
+        "max": "304",
+        "scale": "1",
+        "offset": "0",
+        "standard_uncertainty": "0",
+        "from": "2026-01-01T00:00:00Z",
+        "until": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "resource": "certificates",
+      "body": {
+        "id": "C-NEXT-WIDE",
+        "source": "segment-bench",
+        "target": "wide-reference",
+        "issuer": "next-lab",
+        "input_unit": "K",
+        "output_unit": "K",
+        "min": "290",
+        "max": "320",
+        "scale": "1",
+        "offset": "0",
+        "standard_uncertainty": "0",
+        "from": "2026-01-01T00:00:00Z",
+        "until": "2027-01-01T00:00:00Z"
+      }
+    },
+    {
+      "resource": "readings",
+      "body": {
+        "id": "run-cross",
+        "instrument": "field-probe",
+        "unit": "K",
+        "value": "302",
+        "standard_uncertainty": "3",
+        "observed_at": "2026-06-01T08:00:00Z"
+      }
+    },
+    {
+      "resource": "readings",
+      "body": {
+        "id": "run-endpoint",
+        "instrument": "field-probe",
+        "unit": "K",
+        "value": "300",
+        "standard_uncertainty": "0",
+        "observed_at": "2026-06-01T08:00:00Z"
+      }
+    },
+    {
+      "resource": "readings",
+      "body": {
+        "id": "run-far",
+        "instrument": "field-probe",
+        "unit": "K",
+        "value": "390",
+        "standard_uncertainty": "5",
+        "observed_at": "2026-06-01T08:00:00Z"
+      }
+    }
+  ],
+  "query": {
+    "reading": "run-cross",
+    "target": "next-reference",
+    "acceptor": "orchard",
+    "at": "2026-06-02T00:00:00Z"
+  },
+  "endpoint_query": {
+    "reading": "run-endpoint",
+    "target": "segment-bench",
+    "acceptor": "orchard",
+    "at": "2026-06-02T00:00:00Z"
+  },
+  "wide_query": {
+    "reading": "run-cross",
+    "target": "wide-reference",
+    "acceptor": "orchard",
+    "at": "2026-06-02T00:00:00Z"
+  },
+  "far_query": {
+    "reading": "run-far",
+    "target": "segment-bench",
+    "acceptor": "orchard",
+    "at": "2026-06-02T00:00:00Z"
+  }
+}

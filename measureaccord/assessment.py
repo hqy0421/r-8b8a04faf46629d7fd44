@@ -85,7 +85,7 @@ def evaluate(snapshot, query):
                 reason = "certificate_outside_validity"
             elif not rights:
                 reason = "issuer_not_recognized"
-            elif not metrology.bounds(certificate, certificate["input_unit"]).covers(signal.envelope):
+            elif not metrology.certificate_range(certificate).covers(signal.envelope):
                 reason = "certificate_range_exceeded"
             else:
                 output = metrology.apply_certificate(signal, certificate)

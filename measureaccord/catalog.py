@@ -94,8 +94,21 @@ def validate(db, kind, row):
         lookup(db, "labs", row["lab"])
         metrology.bounds(row, row["unit"])
     elif kind == "certificates":
-        fields(row, "id", "source", "target", "issuer", "input_unit", "output_unit",
-               "min", "max", "scale", "offset", "standard_uncertainty", "from", "until")
+        segmented = "segments" in row
+        if segmented:
+            required = ("id", "source", "target", "issuer", "input_unit", "output_unit",
+                        "segments", "from", "until")
+            if any(name not in row for name in required):
+                raise ValueError("expected fields: " + ", ".join(required))
+            if any(name in row for name in ("scale", "offset", "standard_uncertainty")):
+                raise ValueError("segmented certificate carries coefficient fields at top level")
+            if ("min" in row) != ("max" in row):
+                raise ValueError("top-level min and max must be provided together")
+            if set(row) - set(required) - {"min", "max"}:
+                raise ValueError("unexpected certificate fields")
+        else:
+            fields(row, "id", "source", "target", "issuer", "input_unit", "output_unit",
+                   "min", "max", "scale", "offset", "standard_uncertainty", "from", "until")
         source = lookup(db, "instruments", row["source"])
         target = lookup(db, "instruments", row["target"])
         lookup(db, "labs", row["issuer"])
@@ -104,11 +117,23 @@ def validate(db, kind, row):
         same_dimension(row["input_unit"], source)
         same_dimension(row["output_unit"], target)
         same_dimension(row["output_unit"], source)
-        metrology.bounds(row, row["input_unit"])
-        if not metrology.number(row["scale"]):
-            raise ValueError("scale cannot be zero")
-        metrology.number(row["offset"])
-        metrology.uncertainty(row["standard_uncertainty"], row["output_unit"])
+        if segmented:
+            # Validates every segment's fields/coefficients and the no-overlap,
+            # no-gap tiling before the certificate row is inserted; the wrapping
+            # transaction rolls the whole certificate (and all its segments) back.
+            parsed_segments = metrology.parse_segments(
+                row["segments"], row["input_unit"], row["output_unit"]
+            )
+            if "min" in row:
+                overall = metrology.bounds(row, row["input_unit"])
+                if overall.low != parsed_segments[0].low or overall.high != parsed_segments[-1].high:
+                    raise ValueError("top-level range must equal the segment span")
+        else:
+            metrology.bounds(row, row["input_unit"])
+            if not metrology.number(row["scale"]):
+                raise ValueError("scale cannot be zero")
+            metrology.number(row["offset"])
+            metrology.uncertainty(row["standard_uncertainty"], row["output_unit"])
         period(row)
     elif kind == "recognitions":
         fields(row, "id", "acceptor", "issuer", "dimension", "from", "until")
